@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Branch — Binary Search Tree Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Branch home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>branch<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="course-tag"><span class="status-dot"></span> DATA STRUCTURES · UNIT 04</span>
+        <button id="quiz-toggle" class="button button-quiet quiz-toggle" type="button" aria-expanded="false">
+          <span aria-hidden="true">✳</span> Quiz mode
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> INTERACTIVE PLAYGROUND</p>
+          <h1>Binary search <span>trees.</span></h1>
+          <p class="intro-copy">Explore how a BST organizes values. Add, find, remove, and traverse—one decision at a time.</p>
+        </div>
+        <div class="complexity-card" aria-live="polite">
+          <span class="complexity-label">CURRENT OPERATION</span>
+          <div class="complexity-value"><span id="complexity-name">Insert</span><code id="complexity-big-o">O(h)</code></div>
+          <span id="complexity-note" class="complexity-note">h = height of the tree</span>
+        </div>
+      </section>
+
+      <section id="quiz-panel" class="quiz-panel" hidden aria-live="polite">
+        <div class="quiz-heading">
+          <div><p class="eyebrow">QUICK CHECK</p><h2 id="quiz-question">Loading question…</h2></div>
+          <span id="quiz-score" class="quiz-score">SCORE 0 / 0</span>
+        </div>
+        <div id="quiz-options" class="quiz-options"></div>
+        <p id="quiz-feedback" class="quiz-feedback" role="status"></p>
+      </section>
+
+      <section class="workspace" aria-label="BST visualizer">
+        <aside class="control-panel">
+          <div class="panel-heading">
+            <div class="section-number">01</div>
+            <div><h2>Make a move</h2><p>Choose an operation to begin.</p></div>
+          </div>
+
+          <form id="operation-form" class="value-form" novalidate>
+            <label for="value-input">VALUE <span class="input-hint">INTEGER · −999 TO 999</span></label>
+            <div class="input-row">
+              <input id="value-input" type="number" min="-999" max="999" step="1" placeholder="e.g. 42" autocomplete="off">
+              <button class="button button-primary" type="submit">Insert <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+
+          <div class="operation-grid" aria-label="Tree operations">
+            <button class="operation-button" type="button" data-operation="search"><span class="operation-icon">⌕</span><span>Search</span></button>
+            <button class="operation-button" type="button" data-operation="delete"><span class="operation-icon">−</span><span>Delete</span></button>
+            <button id="clear-button" class="operation-button" type="button"><span class="operation-icon">⌫</span><span>Clear tree</span></button>
+          </div>
+
+          <div class="panel-divider"></div>
+          <div class="section-label"><span>TRAVERSALS</span><span class="tiny-info" title="Visit every node in a specific order">i</span></div>
+          <div class="traversal-list">
+            <button class="traversal-button" type="button" data-traversal="inorder"><span class="traversal-index">01</span><span>Inorder</span><span class="traversal-order">L · N · R</span><span class="button-arrow">↗</span></button>
+            <button class="traversal-button" type="button" data-traversal="preorder"><span class="traversal-index">02</span><span>Preorder</span><span class="traversal-order">N · L · R</span><span class="button-arrow">↗</span></button>
+            <button class="traversal-button" type="button" data-traversal="postorder"><span class="traversal-index">03</span><span>Postorder</span><span class="traversal-order">L · R · N</span><span class="button-arrow">↗</span></button>
+            <button class="traversal-button" type="button" data-traversal="levelorder"><span class="traversal-index">04</span><span>Level-order</span><span class="traversal-order">BFS</span><span class="button-arrow">↗</span></button>
+          </div>
+
+          <div class="panel-divider"></div>
+          <div class="section-label"><span>START WITH A DATASET</span></div>
+          <div class="dataset-row">
+            <select id="dataset-select" aria-label="Choose a sample dataset">
+              <option value="balanced">Balanced · 7 values</option>
+              <option value="skewed">Skewed · 6 values</option>
+              <option value="classic">Classic · 8 values</option>
+            </select>
+            <button id="load-dataset" class="button button-outline" type="button">Load</button>
+          </div>
+          <button id="random-button" class="random-button" type="button"><span aria-hidden="true">⤨</span> Generate random tree</button>
+        </aside>
+
+        <div class="visual-panel">
+          <div class="visual-topline">
+            <div>
+              <div class="visual-title"><span class="live-dot"></span><h2>Tree canvas</h2></div>
+              <p id="tree-summary">An empty tree is a blank canvas.</p>
+            </div>
+            <div class="tree-count"><strong id="node-count">0</strong><span>NODES</span></div>
+          </div>
+
+          <div class="canvas-wrap" id="canvas-wrap">
+            <svg id="tree-svg" role="img" aria-label="Binary search tree visualization" viewBox="0 0 760 340">
+              <text class="empty-message" x="380" y="165" text-anchor="middle">Your tree starts here</text>
+              <text class="empty-submessage" x="380" y="192" text-anchor="middle">Insert a value or load a sample dataset</text>
+            </svg>
+          </div>
+
+          <div class="legend">
+            <span><i class="legend-dot legend-default"></i>Node</span>
+            <span><i class="legend-dot legend-current"></i>Current</span>
+            <span><i class="legend-dot legend-found"></i>Result</span>
+            <span class="legend-path"><i></i>Comparison path</span>
+            <span id="tree-height">HEIGHT 0</span>
+          </div>
+
+          <div class="execution-card">
+            <div class="execution-top">
+              <div class="execution-label"><span class="execution-pulse"></span> STEP-BY-STEP EXECUTION</div>
+              <span id="step-counter" class="step-counter">STEP 0 <span>/</span> 0</span>
+            </div>
+            <p id="explanation" class="explanation" aria-live="polite">Choose an operation to see how the tree makes decisions.</p>
+            <div class="timeline-track" aria-hidden="true"><div id="timeline-progress"></div></div>
+            <div class="playback-row">
+              <div class="playback-controls">
+                <button id="previous-button" class="playback-button" type="button" aria-label="Previous step" title="Previous step">‹</button>
+                <button id="play-button" class="button button-play" type="button"><span id="play-icon">▶</span><span id="play-label">Play</span></button>
+                <button id="next-button" class="playback-button" type="button" aria-label="Next step" title="Next step">›</button>
+                <button id="reset-button" class="playback-button reset-button" type="button" aria-label="Reset animation" title="Reset animation">↺</button>
+              </div>
+              <label class="speed-control">SPEED
+                <select id="speed-select" aria-label="Playback speed">
+                  <option value="1100">0.5×</option>
+                  <option value="750" selected>1×</option>
+                  <option value="400">2×</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="traversal-output">
+            <div class="output-heading"><span>TRAVERSAL SEQUENCE</span><span id="sequence-kind">WAITING FOR TRAVERSAL</span></div>
+            <div id="sequence-values" class="sequence-values"><span class="sequence-placeholder">Your visited values will appear here</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="learning-grid" aria-label="Learn about binary search trees">
+        <article class="lesson-card property-card">
+          <div class="lesson-icon">↗</div><p class="lesson-kicker">THE ONE RULE</p>
+          <h2>Small on the left.<br><span>Big on the right.</span></h2>
+          <p>For every node, all values in its left subtree are smaller, and all values in its right subtree are larger. This ordering is what makes a BST searchable.</p>
+          <div class="property-equation"><span>LEFT</span><b>&lt;</b><span class="equation-node">NODE</span><b>&lt;</b><span>RIGHT</span></div>
+        </article>
+        <article class="lesson-card deletion-card">
+          <div class="lesson-topline"><p class="lesson-kicker">DELETION, DEMYSTIFIED</p><span class="case-tag">3 CASES</span></div>
+          <h2>Removing a node</h2>
+          <div class="deletion-cases">
+            <div><span class="case-number">01</span><p><strong>Leaf node</strong><br>Remove it. No children to reconnect.</p></div>
+            <div><span class="case-number">02</span><p><strong>One child</strong><br>Link its parent directly to its child.</p></div>
+            <div><span class="case-number">03</span><p><strong>Two children</strong><br>Replace it with its inorder successor—the next-largest value.</p></div>
+          </div>
+        </article>
+        <article class="lesson-card inorder-card">
+          <div class="lesson-icon">≋</div><p class="lesson-kicker">A USEFUL PROPERTY</p>
+          <h2>Inorder gives<br><span>you sorted values.</span></h2>
+          <p>Inorder visits left subtree, node, then right subtree. Since left values are smaller and right values are larger, every value appears in ascending order.</p>
+          <div class="mini-order"><span>LEFT</span><i>→</i><span>NODE</span><i>→</i><span>RIGHT</span><b> = SORTED</b></div>
+        </article>
+      </section>
+
+      <section class="complexity-section">
+        <div><p class="eyebrow">EFFICIENCY AT A GLANCE</p><h2>How fast is a BST?</h2><p>Performance depends on the tree's height.</p></div>
+        <div class="complexity-table" role="table" aria-label="BST time complexities">
+          <div class="complexity-row complexity-header" role="row"><span role="columnheader">OPERATION</span><span role="columnheader">AVERAGE</span><span role="columnheader">WORST CASE</span></div>
+          <div class="complexity-row" role="row"><span>Search · Insert · Delete</span><code>O(log n)</code><code>O(n)</code></div>
+          <div class="complexity-row" role="row"><span>Traversal</span><code>O(n)</code><code>O(n)</code></div>
+          <p class="complexity-footnote">A balanced tree has height log n. A completely skewed tree can grow to height n.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>BRANCH<span class="brand-period">.</span> · LEARN BY DOING</span><span>BUILT FOR CURIOUS MINDS</span></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
